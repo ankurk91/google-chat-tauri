@@ -4,11 +4,35 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager};
 
+use crate::config::{Config, Prefs};
 use crate::features::window;
 use crate::icons;
 use crate::state::AppState;
 
 pub const ID: &str = "main-tray";
+
+/// Should the tray icon be on screen under these preferences?
+///
+/// Only macOS may hide it. There the Dock icon always stays, so a window hidden
+/// with the tray icon gone can still be brought back by clicking the Dock, and
+/// the Dock badge carries the unread indicator. On Linux and Windows the tray is
+/// the only way back to a hidden window, so the preference is ignored.
+pub fn wanted(prefs: &Prefs) -> bool {
+    !cfg!(target_os = "macos") || prefs.show_menu_bar_icon
+}
+
+/// Show or hide the tray icon to match the preference. A no-op when there is no
+/// tray, which on Linux means no StatusNotifierWatcher.
+pub fn apply_visibility(app: &AppHandle) {
+    let Some(tray) = app.tray_by_id(ID) else {
+        return;
+    };
+
+    let visible = wanted(&app.state::<Config>().get());
+    if let Err(e) = tray.set_visible(visible) {
+        log::warn!("tray: could not set visibility to {visible}: {e}");
+    }
+}
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let toggle = MenuItem::with_id(app, "toggle", "Toggle", true, None::<&str>)?;
@@ -105,6 +129,8 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         })
         .build(app)?;
 
+    apply_visibility(app);
+
     Ok(())
 }
 
@@ -159,4 +185,21 @@ fn show_about_dialog(app: &AppHandle) {
         .title("About Google Chat")
         .kind(MessageDialogKind::Info)
         .show(|_| {});
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_tray_is_shown_unless_macos_is_told_otherwise() {
+        assert!(wanted(&Prefs::default()), "a fresh install shows it");
+
+        // Hiding it elsewhere would strand a window that closed to the tray.
+        let off = Prefs {
+            show_menu_bar_icon: false,
+            ..Prefs::default()
+        };
+        assert_eq!(wanted(&off), !cfg!(target_os = "macos"));
+    }
 }

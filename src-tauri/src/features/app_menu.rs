@@ -161,7 +161,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     // the user may have removed the autostart entry through their desktop's own
     // startup-applications tool.
     let prefs = app.state::<Config>().get();
-    #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
+    #[cfg_attr(not(any(target_os = "linux", target_os = "macos")), allow(unused_mut))]
     let mut preferences = SubmenuBuilder::new(app, "Preferences")
         .item(
             &CheckMenuItemBuilder::with_id("pref-autostart", "Launch at Login")
@@ -184,6 +184,17 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     #[cfg(target_os = "linux")]
     {
         preferences = preferences.item(&crate::features::spellcheck::submenu(app, &prefs)?);
+    }
+
+    // macOS only: the Dock icon stays when this is off, so the window can still
+    // be brought back and the Dock badge still shows unread messages.
+    #[cfg(target_os = "macos")]
+    {
+        preferences = preferences.item(
+            &CheckMenuItemBuilder::with_id("pref-menu-bar-icon", "Show Menu Bar Icon")
+                .checked(prefs.show_menu_bar_icon)
+                .build(app)?,
+        );
     }
 
     let preferences = preferences
@@ -336,6 +347,22 @@ pub fn handle(app: &AppHandle, id: &str) {
 
         "pref-start-hidden" => {
             config::update_and_save(app, |p| p.start_hidden = !p.start_hidden);
+        }
+
+        #[cfg(target_os = "macos")]
+        "pref-menu-bar-icon" => {
+            let prefs = config::update_and_save(app, |p| {
+                p.show_menu_bar_icon = !p.show_menu_bar_icon;
+            });
+            crate::features::tray::apply_visibility(app);
+            log::info!(
+                "tray: menu bar icon {}",
+                if prefs.show_menu_bar_icon {
+                    "shown"
+                } else {
+                    "hidden"
+                }
+            );
         }
 
         "copy-url" => {

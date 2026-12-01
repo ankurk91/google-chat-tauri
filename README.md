@@ -27,14 +27,15 @@ longer maintained, was 66 MB.
 ## Features
 
 - **Unread indicator** — a dot on the tray icon, the count in the window title, and a badge on the macOS dock or Windows
-  taskbar.
+  taskbar. On macOS the dock badge shows the count, or a dot when Chat reports unread messages without a count.
 - **Desktop notifications** — with sound. On Linux, clicking one brings the window back.
 - **Lives in the tray** — closing the window hides it rather than quitting; the app keeps running and keeps notifying.
 - **Remembers your window** — size, position and maximised state come back where you left them.
 - **One instance** — launching again focuses the window you already have.
 - **Menu bar** — File, Edit, View, History, Preferences and Help, with zoom that persists between launches.
 - **Starts how you like** — optionally launch at login, and start hidden in the tray on any launch rather than opening a
-  window. Both under **Preferences**.
+  window. Both under **Preferences**. On macOS, **Preferences → Show Menu Bar Icon** hides the menu bar icon and leaves
+  the dock badge as the indicator.
 - **Keyboard shortcuts** — `Ctrl+F` to search, `Ctrl` `+`/`-`/`0` to zoom,
   `Alt+←`/`Alt+→` to go back and forward, `Alt+Home` to return to Chat, `Ctrl+W` to hide to the tray. On macOS, `Cmd`
   stands in for `Ctrl`, and history is `Cmd+[`/`Cmd+]` and `Cmd+Shift+H`, leaving `Option+←`/`→` to move by word.
@@ -167,6 +168,8 @@ rather than on the app.
 | Count in the window title                     | Yes               | Yes               | Yes               |
 | Dot on the tray icon                          | Yes ¹             | Yes               | Yes               |
 | Count on the dock or taskbar icon             | Ubuntu only ²     | Yes               | Yes               |
+| Dot on the dock icon, when there is no count  | No                | Yes               | No                |
+| Hide the tray icon                            | No ⁷              | Yes               | No ⁷              |
 | **Notifications**                             |                   |                   |                   |
 | Desktop notifications, with sound             | Yes               | Yes               | Yes               |
 | Clicking one brings the window back           | Yes               | No                | No                |
@@ -195,6 +198,8 @@ rather than on the app.
 4. macOS asks once, the first time Chat wants the camera or microphone.
 5. WebKitGTK's recorder produces an empty file whenever sound is included, and the camera preview stays black.
 6. A call is a Google Meet link, and like other Google links it opens in your browser.
+7. Closing the window hides it, and the tray icon is the only way back, so Linux and Windows always show it. macOS keeps
+   the dock icon, which is why **Preferences → Show Menu Bar Icon** exists there.
 
 ## Troubleshooting
 

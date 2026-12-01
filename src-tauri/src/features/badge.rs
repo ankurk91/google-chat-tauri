@@ -10,7 +10,10 @@
 //!
 //! **Platform spread.** No single API covers all three desktops:
 //!
-//! * **macOS** -- `Window::set_badge_count` is a real dock badge. Works.
+//! * **macOS** -- the dock badge is a real, native one. It shows the count, or a
+//!   dot when Chat reports unread messages without a count, via
+//!   `Window::set_badge_label`. It is also the indicator that remains when
+//!   *Preferences → Show Menu Bar Icon* is off.
 //! * **Windows** -- `set_badge_count` is unsupported; the equivalent is a
 //!   taskbar *overlay icon*, so we swap in a pre-rendered numbered disc.
 //! * **Linux** -- `set_badge_count` routes through tao, which `dlopen`s
@@ -63,7 +66,11 @@ pub fn apply(app: &AppHandle) {
     };
     let _ = window.set_title(&title);
 
-    // macOS dock badge; best-effort elsewhere (see the module note).
+    // macOS dock badge; best-effort elsewhere (see the module note). macOS takes
+    // a label rather than a number, which is what lets it show a dot.
+    #[cfg(target_os = "macos")]
+    let _ = window.set_badge_label(dock_label(count, state.has_unread()));
+    #[cfg(not(target_os = "macos"))]
     let _ = window.set_badge_count(if count > 0 { Some(count) } else { None });
 
     #[cfg(target_os = "windows")]
@@ -77,6 +84,21 @@ pub fn apply(app: &AppHandle) {
     }
 }
 
+/// What the macOS Dock badge says: the count when there is one, otherwise a dot
+/// when Chat reports something unread without saying how many -- the muted
+/// spaces and the bare "new activity" state the favicon flags but the DOM count
+/// does not cover -- and nothing at all when there is nothing to read.
+#[cfg(any(target_os = "macos", test))]
+fn dock_label(count: i64, has_unread: bool) -> Option<String> {
+    if count > 0 {
+        Some(count.to_string())
+    } else if has_unread {
+        Some("\u{2022}".to_string())
+    } else {
+        None
+    }
+}
+
 fn update_tray(app: &AppHandle, connected: bool, has_unread: bool) {
     let Some(tray) = app.tray_by_id(crate::features::tray::ID) else {
         return;
@@ -84,5 +106,26 @@ fn update_tray(app: &AppHandle, connected: bool, has_unread: bool) {
 
     if let Ok(image) = icons::decode(icons::tray(connected, has_unread)) {
         let _ = tray.set_icon(Some(image));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_count_wins_over_the_dot() {
+        assert_eq!(dock_label(3, true).as_deref(), Some("3"));
+        assert_eq!(dock_label(12, false).as_deref(), Some("12"));
+    }
+
+    #[test]
+    fn unread_without_a_count_is_a_dot() {
+        assert_eq!(dock_label(0, true).as_deref(), Some("\u{2022}"));
+    }
+
+    #[test]
+    fn nothing_unread_clears_the_badge() {
+        assert_eq!(dock_label(0, false), None);
     }
 }

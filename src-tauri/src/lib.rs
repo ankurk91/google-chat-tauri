@@ -177,6 +177,12 @@ pub fn run() {
             };
             features::close_to_tray::attach(&window);
 
+            // Something to click that brings the window back: a tray icon that
+            // is both built and on screen. Hiding the menu bar icon (macOS)
+            // leaves the Dock, but a window that never opened has nothing to
+            // reactivate, so that case starts shown too.
+            let has_tray = has_tray && features::tray::wanted(&prefs);
+
             // Windows dispatches menu accelerators from tao's message loop,
             // which never sees a key while the webview has focus. Quit and
             // close-to-tray are asked of WebView2 directly instead; the rest of
