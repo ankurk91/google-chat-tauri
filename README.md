@@ -27,7 +27,7 @@ longer maintained, was 66 MB.
 ## Features
 
 - **Unread indicator** — a dot on the tray icon, the count in the window title, and a badge on the macOS dock or Windows
-  taskbar. On macOS the dock badge shows the count, or a dot when Chat reports unread messages without a count.
+  taskbar.
 - **Desktop notifications** — with sound. On Linux, clicking one brings the window back.
 - **Lives in the tray** — closing the window hides it rather than quitting; the app keeps running and keeps notifying.
 - **Remembers your window** — size, position and maximised state come back where you left them.
@@ -168,7 +168,6 @@ rather than on the app.
 | Count in the window title                     | Yes               | Yes               | Yes               |
 | Dot on the tray icon                          | Yes ¹             | Yes               | Yes               |
 | Count on the dock or taskbar icon             | Ubuntu only ²     | Yes               | Yes               |
-| Dot on the dock icon, when there is no count  | No                | Yes               | No                |
 | Hide the tray icon                            | No ⁷              | Yes               | No ⁷              |
 | **Notifications**                             |                   |                   |                   |
 | Desktop notifications, with sound             | Yes               | Yes               | Yes               |
