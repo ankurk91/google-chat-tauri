@@ -161,6 +161,10 @@ pub fn run() {
             // still says which machine and build it died on.
             features::diagnostics::log_startup(handle, &prefs, hidden);
 
+            // After the log line above, so a report shows the state before any
+            // repair; before the menu, which reads the result for its checkbox.
+            features::autostart::reconcile(handle);
+
             let window = features::window::create(handle)?;
 
             app.set_menu(features::app_menu::build(handle)?)?;

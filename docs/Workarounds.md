@@ -320,6 +320,19 @@ WebKit's storage cannot be deleted from under a live webview: `clear_all_browsin
 process writes the cookie jar out again as it shuts down, so a reset-then-restart leaves the user still signed in. The
 reset drops a sentinel and does the deleting before any plugin or webview has opened those files.
 
+### `autostart::reconcile` registers the login entry again at startup (Windows only)
+
+Tauri's NSIS uninstaller deletes our `Run` value unless it is given `/UPDATE`, which only Tauri's own updater passes. We
+have no such updater, so every upgrade is a manual run of the installer, and its pre-selected "Uninstall before
+installing" runs the old uninstaller without the flag: Launch at Login was off after every upgrade. So the choice is also
+kept in `config.json` as `launch_at_login`, and an entry that was wanted but is missing at startup is registered again.
+
+On Windows a missing `Run` value is not a user's decision. Task Manager and Settings → Startup leave it in place and mark
+it off under `StartupApproved`. That is why the registry is read directly rather than through the plugin's
+`is_enabled`, which answers false for both, and why a switch-off there wins even after a reinstall. The first upgrade
+*to* a version with this still loses the entry, because the version before it never stored the choice. Linux and macOS
+are left out on purpose: there a missing entry does mean the user removed it.
+
 ### `request_restart` exits through `RunEvent::Exit`, not `AppHandle::restart`
 
 `AppHandle::restart` spawns the replacement *before* plugin shutdown, so the new process finds the single-instance name

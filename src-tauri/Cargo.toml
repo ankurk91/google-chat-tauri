@@ -95,6 +95,11 @@ libloading = "0.7"
 # Tauri and adds nothing to the build.
 [target.'cfg(target_os = "windows")'.dependencies]
 webview2-com = "0.39"
+# Reads the `Run` and `StartupApproved` values directly, to tell an autostart
+# entry the uninstaller deleted from one switched off in Task Manager; the
+# plugin's `is_enabled` answers false for both. See `features::autostart`.
+# Already in the tree via auto-launch, which the plugin uses.
+windows-registry = "0.6"
 
 [features]
 default = []

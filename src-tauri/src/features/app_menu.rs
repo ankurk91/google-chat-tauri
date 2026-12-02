@@ -324,10 +324,7 @@ pub fn handle(app: &AppHandle, id: &str) {
         // link grant needs that, because it is the one setting that changes
         // without a click.) Toggling the stored value keeps the two in step,
         // because the menu is built from this same state at startup.
-        "pref-autostart" => {
-            let enabling = !crate::features::autostart::is_enabled(app);
-            crate::features::autostart::set(app, enabling);
-        }
+        "pref-autostart" => crate::features::autostart::toggle(app),
         "check-updates" => crate::features::updates::check_now(app),
 
         "pref-check-updates" => {

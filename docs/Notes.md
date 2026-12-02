@@ -339,6 +339,11 @@ later, and one of these was wrong for exactly that reason.
 - **`AppHandle::restart` is the wrong restart when a plugin owns a lock.** It spawns the replacement *before* plugin
   shutdown, so the new process finds the single-instance name still held, hands its argv to the process on its way out
   and exits — leaving nothing running. It also never returns, which deadlocks a caller on a plugin thread.
+- **Tauri's NSIS uninstaller deletes the autostart entry on a manual upgrade.** The tauri-cli 2.12.4 `installer.nsi`
+  runs `DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCTNAME}"` unless `$UpdateMode` is
+  set, and only `/UPDATE` sets it. The reinstall page's "Uninstall before installing", pre-selected for both upgrades
+  and downgrades, runs the old uninstaller and appends `/UPDATE` only if the installer was itself given it. App data
+  and `StartupApproved` are left alone. Reported on Windows 11 with 1.6.2.
 - **`tauri-plugin-log` already has both targets.** It starts with a stdout target *and* a log-directory target, so pass
   both to `targets()` at once; adding them with `target()` leaves the defaults in place and writes every line twice.
 - **`/releases/latest` 404s for a repository that has only ever pre-released.** GitHub documents it as "the most recent

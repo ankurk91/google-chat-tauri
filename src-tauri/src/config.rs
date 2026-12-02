@@ -41,6 +41,10 @@ pub struct Prefs {
     /// languages plus US English -- and is what a fresh install gets, so the
     /// default follows the locale rather than being frozen into the file.
     pub spell_languages: Option<Vec<String>>,
+    /// Windows only: whether Launch at Login was on, as of the last launch or
+    /// toggle. The OS entry stays the source of truth; this is kept only to put
+    /// back an entry that an upgrade deleted. See `features::autostart::reconcile`.
+    pub launch_at_login: bool,
 }
 
 impl Default for Prefs {
@@ -53,6 +57,7 @@ impl Default for Prefs {
             offered_version: String::new(),
             spellcheck: true,
             spell_languages: None,
+            launch_at_login: false,
         }
     }
 }

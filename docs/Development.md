@@ -92,6 +92,17 @@ says so.
 
 The Python harnesses are deliberately absent — they drive a real desktop, which a runner does not have.
 
+CI runs on Linux, so it never compiles the `cfg(target_os = "windows")` code. To type-check it from Linux:
+
+```bash
+rustup target add x86_64-pc-windows-msvc
+PATH=/usr/lib/llvm-18/bin:$PATH cargo clippy --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
+```
+
+The build script embeds the exe's icon with `llvm-rc` and panics with `NotAttempted("llvm-rc")` when it is not on the
+`PATH`; Ubuntu's `llvm` package keeps it under `/usr/lib/llvm-*/bin`. Nothing is linked or run, so this proves the code
+compiles and no more.
+
 ## How it is put together
 
 **There is no local frontend.** The window is created in Rust and pointed straight at Google's own web app, so this is
