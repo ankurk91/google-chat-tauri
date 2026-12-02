@@ -42,6 +42,9 @@ Every launch after that is normal. From a terminal,
 **Notifications do not appear.** They come from your desktop's own notification service, so check Chat's in-app
 notification settings first (**⚙ Settings → Notifications**), then your desktop's Do Not Disturb.
 
+**The menu bar icon is gone (macOS).** **Preferences → Show Menu Bar Icon** was switched off. The dock badge still shows
+the unread count, and clicking the dock icon brings the window back.
+
 **The unread count is not on the dock icon.** That counter is an Ubuntu feature. Other desktops have no such API, so
 the count appears in the window title and on the tray icon instead — all three are driven by the same number, so nothing
 is missing.

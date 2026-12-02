@@ -88,9 +88,10 @@ pub fn log_startup(app: &AppHandle, prefs: &Prefs, launched_hidden: bool) {
     }
 
     log::info!(
-        "prefs: zoom={} start_hidden={} autostart={} launched_hidden={launched_hidden}",
+        "prefs: zoom={} start_hidden={} menu_bar_icon={} autostart={} launched_hidden={launched_hidden}",
         prefs.zoom,
         prefs.start_hidden,
+        prefs.show_menu_bar_icon,
         crate::features::autostart::is_enabled(app),
     );
 }
