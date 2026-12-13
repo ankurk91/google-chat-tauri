@@ -85,8 +85,9 @@ pub fn run() {
         }));
     }
 
-    // Only macOS/Windows use the plugin; Linux talks to notify-rust directly so
-    // it can observe clicks. See features::notifications.
+    // macOS shows notifications through the plugin, and Windows registers it
+    // too; Linux and Windows show their own so they can observe clicks. See
+    // features::notifications.
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     {
         builder = builder.plugin(tauri_plugin_notification::init());

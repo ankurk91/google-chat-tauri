@@ -100,6 +100,9 @@ webview2-com = "0.39"
 # plugin's `is_enabled` answers false for both. See `features::autostart`.
 # Already in the tree via auto-launch, which the plugin uses.
 windows-registry = "0.6"
+# Shows the toasts directly so clicks can be observed. Already in the tree via
+# tauri-plugin-notification. See `features::notifications`.
+tauri-winrt-notification = "0.8"
 
 [features]
 default = []

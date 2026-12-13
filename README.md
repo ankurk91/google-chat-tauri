@@ -28,7 +28,7 @@ longer maintained, was 66 MB.
 
 - **Unread indicator** — a dot on the tray icon, the count in the window title, and a badge on the macOS dock or Windows
   taskbar.
-- **Desktop notifications** — with sound. On Linux, clicking one brings the window back.
+- **Desktop notifications** — with sound. On Linux and Windows, clicking one brings the window back.
 - **Lives in the tray** — closing the window hides it rather than quitting; the app keeps running and keeps notifying.
 - **Remembers your window** — size, position and maximised state come back where you left them.
 - **One instance** — launching again focuses the window you already have.

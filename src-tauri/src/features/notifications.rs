@@ -16,11 +16,11 @@
 //! `"granted"` and forwards to this module. Chat only ever asks the shim, which
 //! sidesteps the permission problem entirely.
 //!
-//! Clicking is where the platforms diverge. On Linux we get a real activation
-//! callback and emit [`ACTIVATED_EVENT`]; `chat.js` then dispatches a synthetic
-//! `click` on the original `Notification` object, so Google's own handler runs
+//! Clicking is where the platforms diverge. On Linux and Windows we get a real
+//! activation callback and emit [`ACTIVATED_EVENT`]; `chat.js` then dispatches a
+//! synthetic `click` on the original `Notification` object, so Google's own handler runs
 //! and opens the conversation -- more than the electron original did, which only
-//! raised the window. macOS and Windows have no equivalent hook here.
+//! raised the window. macOS has no equivalent hook here.
 
 use tauri::{AppHandle, Emitter};
 
@@ -40,7 +40,10 @@ pub fn show(app: &AppHandle, id: u32, title: &str, body: Option<&str>) {
     #[cfg(target_os = "linux")]
     show_linux(app, id, title, body);
 
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
+    #[cfg(target_os = "windows")]
+    show_windows(app, id, title, body);
+
+    #[cfg(target_os = "macos")]
     show_via_plugin(app, title, body);
 
     #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
@@ -334,7 +337,33 @@ fn actions_enabled() -> bool {
     )
 }
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+/// Talk to WinRT directly: the plugin shows a toast but never reports a click.
+///
+/// The app id is the bundle identifier, which the NSIS installer also puts on
+/// the Start menu shortcut, so the toast appears under the app's own name.
+#[cfg(target_os = "windows")]
+fn show_windows(app: &AppHandle, id: u32, title: &str, body: Option<&str>) {
+    use tauri_winrt_notification::Toast;
+
+    let handle = app.clone();
+    let mut toast = Toast::new(&app.config().identifier).title(title);
+    if let Some(body) = body {
+        toast = toast.text1(body);
+    }
+
+    let shown = toast
+        .on_activated(move |_action| {
+            activated(&handle, id);
+            Ok(())
+        })
+        .show();
+
+    if let Err(e) = shown {
+        log::error!("notification: failed to show notification: {e}");
+    }
+}
+
+#[cfg(target_os = "macos")]
 fn show_via_plugin(app: &AppHandle, title: &str, body: Option<&str>) {
     use tauri_plugin_notification::NotificationExt;
 

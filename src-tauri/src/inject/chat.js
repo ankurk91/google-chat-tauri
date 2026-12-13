@@ -877,7 +877,7 @@
     return null;
   }
 
-  // Rust reports a click here (Linux only -- macOS/Windows have no such hook).
+  // Rust reports a click here (Linux and Windows -- macOS has no such hook).
   // Dispatching on the original object runs Google's own handler, if it has
   // one. Rust raises the window before sending this, because Chat's router does
   // nothing while the page is hidden.
