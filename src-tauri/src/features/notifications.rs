@@ -16,11 +16,14 @@
 //! `"granted"` and forwards to this module. Chat only ever asks the shim, which
 //! sidesteps the permission problem entirely.
 //!
-//! Clicking is where the platforms diverge. On Linux we get a real activation
-//! callback and emit [`ACTIVATED_EVENT`]; `chat.js` then dispatches a synthetic
-//! `click` on the original `Notification` object, so Google's own handler runs
-//! and opens the conversation -- more than the electron original did, which only
-//! raised the window. macOS and Windows have no equivalent hook here.
+//! Clicking is where the platforms diverge. On Linux and Windows we get a real
+//! activation callback and emit [`ACTIVATED_EVENT`]; `chat.js` then dispatches a
+//! synthetic `click` on the original `Notification` object, so Google's own
+//! handler runs and opens the conversation -- more than the electron original
+//! did, which only raised the window. Linux has it from `notify-rust` directly,
+//! Windows from the plugin's `on_action` (see [`listen_for_clicks`]). macOS has
+//! no hook here: the plugin could report clicks there too, but see
+//! [`listen_for_clicks`] for what that would cost.
 
 use tauri::{AppHandle, Emitter};
 
@@ -41,7 +44,7 @@ pub fn show(app: &AppHandle, id: u32, title: &str, body: Option<&str>) {
     show_linux(app, id, title, body);
 
     #[cfg(any(target_os = "macos", target_os = "windows"))]
-    show_via_plugin(app, title, body);
+    show_via_plugin(app, id, title, body);
 
     #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
     {
@@ -334,11 +337,49 @@ fn actions_enabled() -> bool {
     )
 }
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
-fn show_via_plugin(app: &AppHandle, title: &str, body: Option<&str>) {
+/// Windows: report a click on a toast through [`activated`], as Linux does.
+///
+/// Since 2.6 the plugin reports desktop clicks once a handler is registered,
+/// as a `tap` action carrying the notification it was performed on -- whose id
+/// is the page's own, set in [`show_via_plugin`]. Without a handler it shows
+/// toasts untracked, so this must run before the first one, at setup.
+///
+/// A click counts only while the toast is on screen, not from the Action Center
+/// afterwards. Each tracked toast holds a thread until it is clicked or leaves
+/// the screen, which a timeout also reports -- seconds, so no cap is needed.
+///
+/// Not macOS. There the plugin's tracked path sends each notification
+/// synchronously and holds a thread until it is clicked or closed, which for a
+/// banner left in Notification Center may be never: the unbounded cost Linux
+/// caps with `MAX_WAITERS`, and nobody here can measure it on a Mac.
+#[cfg(target_os = "windows")]
+pub fn listen_for_clicks(app: &AppHandle) {
     use tauri_plugin_notification::NotificationExt;
 
-    let mut builder = app.notification().builder().title(title);
+    let handle = app.clone();
+    let registered = app.notification().on_action(move |action| {
+        if action.action_id() != "tap" {
+            return;
+        }
+        match action.notification() {
+            // Back to the page's u32; `show_via_plugin` cast it on the way out.
+            Some(n) => activated(&handle, n.id() as u32),
+            None => log::warn!("notification: click reported without its notification"),
+        }
+    });
+
+    if let Err(e) = registered {
+        log::error!("notification: could not listen for clicks: {e}");
+    }
+}
+
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+fn show_via_plugin(app: &AppHandle, id: u32, title: &str, body: Option<&str>) {
+    use tauri_plugin_notification::NotificationExt;
+
+    // The page's id, so a click can name the `Notification` it belongs to. The
+    // plugin wants an i32; the cast keeps the bits, and the click casts back.
+    let mut builder = app.notification().builder().id(id as i32).title(title);
     if let Some(body) = body {
         builder = builder.body(body);
     }

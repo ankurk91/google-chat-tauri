@@ -85,8 +85,9 @@ pub fn run() {
         }));
     }
 
-    // Only macOS/Windows use the plugin; Linux talks to notify-rust directly so
-    // it can observe clicks. See features::notifications.
+    // Only macOS/Windows use the plugin; Linux talks to notify-rust directly,
+    // which keeps it in charge of the threads a click costs. Windows hears
+    // clicks through the plugin. See features::notifications.
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     {
         builder = builder.plugin(tauri_plugin_notification::init());
@@ -164,6 +165,11 @@ pub fn run() {
             // After the log line above, so a report shows the state before any
             // repair; before the menu, which reads the result for its checkbox.
             features::autostart::reconcile(handle);
+
+            // Before anything can show a notification: the plugin tracks only
+            // those shown once a click handler exists.
+            #[cfg(target_os = "windows")]
+            features::notifications::listen_for_clicks(handle);
 
             let window = features::window::create(handle)?;
 

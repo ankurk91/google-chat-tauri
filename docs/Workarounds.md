@@ -162,7 +162,16 @@ to turn it off. The dictionary list is read once, when the menu is built.
 ### `window.Notification` is replaced wholesale, and Linux talks to `notify-rust` directly
 
 The web API is unusable in all three webviews, so there is nothing to fall back to. Linux bypasses Tauri's notification
-plugin as well, because that plugin's click API is mobile-only and a click is the whole point here.
+plugin as well. That began because the plugin reported no click on desktop; it does since 2.6, but going direct also
+keeps the hints, the worker thread and the cap on threads waiting for a click below.
+
+### Windows hears clicks through the plugin's `on_action`, macOS does not
+
+`notifications::listen_for_clicks` registers the handler at setup, and it has to be early: the plugin tracks only the
+toasts shown once a handler exists. Each toast carries the page's id, so the click can name its `Notification`. The
+same call would work on macOS, but there the plugin waits for a click by sending synchronously and holding a thread
+until the banner is clicked or closed — possibly never, for one left in Notification Center. That is the unbounded cost
+Linux caps at sixteen, unmeasured on a Mac, so macOS stays without it.
 
 ### Notifications are delivered on one long-lived worker thread
 

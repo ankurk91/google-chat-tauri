@@ -174,6 +174,12 @@ later, and one of these was wrong for exactly that reason.
   browser, so it is not a webview artefact. This is why a notification click raises the window and stops there, and why
   **Copy Current URL** can only return the app root. Opening the right conversation would mean driving Chat's own
   in-page router, and the service worker holds the only handle on it.
+- **`tauri-plugin-notification` reports desktop clicks since 2.6.0**, despite older docs calling its action API
+  mobile-only. `Notification::on_action` (or the JS `onAction`) gets a `tap` action carrying the notification's data,
+  id included. Two conditions are easy to miss: only notifications shown *after* a handler exists are tracked, and on
+  Windows only a click while the toast is on screen counts, not one from the Action Center. Underneath it is
+  `notify-rust`'s `wait_for_response`: on Windows a thread per toast until it is clicked or times out; on macOS
+  (`NSUserNotification` backend, the default) a synchronous send that blocks until click or close.
 - **A notification "activation" is indistinguishable from a real click.** If a desktop's notification service invoked
   `default` on expiry, the window would rise after every message.
 - **GTK3 does not scale a themed icon down to the size asked for.** `Gtk.Image.new_from_gicon(ThemedIcon, DIALOG)` —
