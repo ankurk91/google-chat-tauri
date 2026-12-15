@@ -86,7 +86,7 @@ webkit2gtk = "2.0"
 # Opens the Enchant library WebKitGTK has already loaded, to list the installed
 # spelling dictionaries for Preferences → Spelling; see `features::spellcheck`.
 # 0.7 because that is the copy already in the tree.
-libloading = "0.7"
+libloading = "0.9"
 
 # Windows menu accelerators never reach tao's message loop, so Quit and
 # close-to-tray are asked of WebView2 through `AcceleratorKeyPressed`; see
@@ -101,7 +101,7 @@ webview2-com = "0.39"
 # entry the uninstaller deleted from one switched off in Task Manager; the
 # plugin's `is_enabled` answers false for both. See `features::autostart`.
 # Already in the tree via auto-launch, which the plugin uses.
-windows-registry = "0.6"
+windows-registry = "0.101"
 
 [features]
 default = []
