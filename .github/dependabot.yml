@@ -1,5 +1,14 @@
 version: 2
 
+# Version updates are off: `open-pull-requests-limit: 0` on every ecosystem
+# below. A routine bump is not worth the risk here. CI builds on Linux only, so
+# a bump that breaks the Windows or macOS build stays green until a release, and
+# a grouped pull request mixes harmless patches with major jumps. Dependencies
+# are moved by hand, with Tauri.
+#
+# Security updates still arrive. They are switched on in the repository's
+# settings, not in this file, and this limit does not apply to them.
+#
 # Every ecosystem waits a week after a release before proposing it. A version
 # pulled or patched within days of publishing -- a broken build, a hijacked
 # package -- then never reaches a pull request here. Security updates are not
@@ -10,6 +19,7 @@ updates:
     schedule:
       interval: cron
       cronjob: "0 9 15 * *"
+    open-pull-requests-limit: 0
     cooldown:
       default-days: 7
     groups:
@@ -51,6 +61,7 @@ updates:
     schedule:
       interval: cron
       cronjob: "0 9 15 * *"
+    open-pull-requests-limit: 0
     cooldown:
       default-days: 7
     groups:
@@ -63,5 +74,6 @@ updates:
     schedule:
       interval: cron
       cronjob: "0 9 15 * *"
+    open-pull-requests-limit: 0
     cooldown:
       default-days: 7
