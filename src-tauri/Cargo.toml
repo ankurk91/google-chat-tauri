@@ -7,8 +7,9 @@ license = "GPL-3.0-only"
 repository = "https://github.com/ankurk91/google-chat-tauri"
 edition = "2024"
 # The floor, not a preference: the highest MSRV anything in Cargo.lock asks for.
-# tauri 2.12 sets it (1.90); behind it sit notify-rust 4.19 at 1.89, and image,
-# time, plist and the icu crates at 1.88. Keep it identical to the channel in
+# tauri-plugin-dialog 2.9, tauri-plugin-fs 2.8 and tauri-plugin-window-state
+# 2.5.1 set it (1.94); behind them sit tauri 2.13, wry 0.58 and webkit2gtk 3.1
+# at 1.92, and notify-rust 4.19 at 1.89. Keep it identical to the channel in
 # rust-toolchain.toml at the
 # repo root -- that is the compiler CI, the release and you actually use, so
 # building at the floor is what keeps this number from going stale. When a
@@ -17,7 +18,7 @@ edition = "2024"
 #
 # It also has a floor of its own that no dependency will announce: edition 2024
 # needs 1.85, so this cannot go below that however light the tree gets.
-rust-version = "1.90"
+rust-version = "1.94"
 
 [lib]
 name = "app_lib"
@@ -27,7 +28,7 @@ crate-type = ["lib", "cdylib", "staticlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2.11", features = ["tray-icon", "image-png", "image-ico"] }
+tauri = { version = "2.13", features = ["tray-icon", "image-png", "image-ico"] }
 tauri-plugin-opener = "2.5"
 tauri-plugin-clipboard-manager = "2.3"
 tauri-plugin-dialog = "2.7"
@@ -78,15 +79,15 @@ notify-rust = "4"
 # calls. Nothing fails to build when that happens -- the app never names a
 # tray-icon type -- the tray just stops seeing clicks again, which is how
 # v1.3.0 shipped. Check with `cargo tree -i ksni`: it must lead to Tauri.
-tray-icon = { version = "0.25", default-features = false, features = ["ksni"] }
+tray-icon = { version = "0.27", default-features = false, features = ["ksni"] }
 # Tauri hands out the WebKitWebView typed with this crate, for
 # `features::spellcheck`, so the version has to be the one Tauri resolves, and
 # it is already in the tree via wry.
-webkit2gtk = "2.0"
+webkit2gtk = "3"
 # Opens the Enchant library WebKitGTK has already loaded, to list the installed
 # spelling dictionaries for Preferences → Spelling; see `features::spellcheck`.
-# 0.7 because that is the copy already in the tree.
-libloading = "0.7"
+# 0.9 because that is the copy already in the tree, via libappindicator.
+libloading = "0.9"
 
 # Windows menu accelerators never reach tao's message loop, so Quit and
 # close-to-tray are asked of WebView2 through `AcceleratorKeyPressed`; see
